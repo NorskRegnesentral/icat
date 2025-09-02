@@ -18,6 +18,7 @@ from icat.view import get_dropdown_options_for_labels, html_for_visible_images, 
 
 
 def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=None, max_selected = 200, port=8030, host='localhost', label_file=None, max_imgs = None):
+    """Launch the ICAT Dash application for visualising image clusters."""
     ################################################################################
     # Initialize data-object
 
@@ -217,6 +218,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
 
     )
     def points_marked_in_cluster(marked_scatter_points, ids):
+        """Update displayed images when points are selected in the scatter plot."""
         # Returns
         # - html for images that should be displayed
         # - css for border around images
@@ -246,6 +248,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         Output('size-unlabelled-text', 'children'),
     )
     def change_value_size_unlabelled(value):
+        """Adjust size of unlabelled points from slider input."""
         global size_unlabelled
         print('Changing zoom value to {}'.format(value))
         size_unlabelled = value
@@ -257,6 +260,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         Output('size-labelled-text', 'children'),
     )
     def change_value_size_labelled(value):
+        """Adjust size of labelled points from slider input."""
         global size_labelled
         print('Changing zoom value to {}'.format(value))
         size_labelled = value
@@ -270,8 +274,9 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         prevent_initial_call = True,
     )
     def update_scatterplot(n_clicks):
+        """Refresh scatter plot and clear current selection."""
         data.unselect_all()
-        return get_scatter_plot_fig(data, category_to_show, size_labelled, size_unlabelled, None) , html_for_visible_images([], data, image_zoom_value, category_to_show, colors)
+        return get_scatter_plot_fig(data, category_to_show, size_labelled, size_unlabelled, None), html_for_visible_images([], data, image_zoom_value, category_to_show, colors)
 
 
 
@@ -282,6 +287,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
                 Output('scatter_plot', 'figure', allow_duplicate=True),
                   Input('show_list', 'value'))
     def show_category(value):
+        """Filter images by category and update views."""
         global category_to_show
         category_to_show = value
         data.unselect_all()
@@ -296,6 +302,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         prevent_initial_call=True,
     )
     def image_onclick(n_clicks, image_element):
+        """Update styling when an image thumbnail is clicked."""
         # On click on image return
         # - CSS for image
         print('Clicked on an image')
@@ -320,12 +327,13 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         State({'role': 'img', 'index': ALL}, 'id'),
     )
     def display_value(value,image_elements):
+        """Update zoom level for images and refresh display."""
         global image_zoom_value, visible_imgs
         print('Changing zoom value to {}'.format(value))
         image_zoom_value = value
 
         indexes = [i['index'] for i in image_elements]
-        return 'Zoom: ' + str(value) +'%',  html_for_visible_images(indexes, data, image_zoom_value, category_to_show, colors)
+        return 'Zoom: ' + str(value) + '%', html_for_visible_images(indexes, data, image_zoom_value, category_to_show, colors)
 
 
 
@@ -333,6 +341,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
     @app.callback(Output('label_list', 'value'),
                   Input('label_list', 'value'))
     def set_selected_class(value):
+        """Store the currently selected class from the dropdown."""
         print('Setting selected class to {}'.format(value))
         global selected_class
         selected_class = value
@@ -346,6 +355,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
                   prevent_initial_call=True,
                   )
     def set_selected_class(n_clicks, image_elements):
+        """Apply the chosen class label to selected images."""
         global selected_class
         indexes = [ie['index'] for ie in image_elements]
         print('Setting label', selected_class, 'for', indexes)
@@ -366,6 +376,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
                   State({'role': 'img', 'index': ALL}, 'id'),
                   )
     def toggle_all_selected(n_clicks, image_elements):
+        """Toggle selection for all currently displayed images."""
         print('toggle_all_selected')
         indexes = [ie['index'] for ie in image_elements]
 
@@ -390,6 +401,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
         prevent_initial_call=True,
     )
     def func(n_clicks):
+        """Prepare label data for download."""
         return dict(content='\n'.join(data.get_labels()), filename="labels.txt")
 
     # Function that serves files to webpage
@@ -398,6 +410,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
     allowed_files_to_upload = [f.split('/')[-1] for f in data.path_to_images]
     @app.server.route('{}<file>'.format(STATIC_IMAGE_ROUTE))
     def serve_files(file):
+        """Serve permitted static files such as images and resources."""
         print('Client asking for:', file)
         if file == 'select_lasso.js':
             print('serving select_lasso.js')
@@ -418,6 +431,7 @@ def run_icat(file, classes = [], colors=None, replace_path=None, replace_part=No
 
 
 def main(argv=None):
+    """Parse command-line arguments and start the ICAT application."""
     parser = argparse.ArgumentParser(description='ICAT - Image Cluster Annotation Tool')
     optionalNamed = parser.add_argument_group('Required arguments')
     optionalNamed.add_argument(
